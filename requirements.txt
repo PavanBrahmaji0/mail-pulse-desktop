@@ -1,0 +1,24 @@
+# Web backend & server
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+
+# PDF OCR, layout parsing & decryption
+liteparse>=2.23
+pypdf[crypto]>=5.0.0
+
+# Data modelling & local Ollama LLM client
+pydantic>=2.7
+openai>=1.40
+
+# Configuration
+python-dotenv>=1.0
+
+# Gmail OAuth2 API (optional, needed for Gmail OAuth accounts)
+google-api-python-client>=2.130
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2
+
+# Testing
+pytest>=8.0
+httpx>=0.27

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MailPulse Desktop</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 11h18v11H7z M7 11l9 7 9-7" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="25" cy="8" r="3.5" fill="#34d399"/></svg>
+      <div><h1>MailPulse</h1><p>Private email &amp; PDF intelligence</p></div>
+    </div>
+    <div class="status" id="status"><span class="pill">Connecting…</span></div>
+    <div class="actions">
+      <button type="button" class="btn" data-act="settings">⚙ Settings</button>
+      <button type="button" class="btn primary" id="btnScan" data-act="scan">↻ Scan emails</button>
+    </div>
+  </header>
+
+  <section class="progress hidden" id="progress" aria-live="polite">
+    <div class="progress-head"><b><span class="spin"></span> <span id="progressStage"></span></b><span id="progressMsg"></span></div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+  </section>
+
+  <main class="main">
+    <section class="kpis" id="kpis"></section>
+
+    <section class="panel filters">
+      <input type="search" id="fQuery" class="grow" placeholder="Search vendor, subject, tracking ID…  ( / )" aria-label="Search">
+      <select id="fAccount" aria-label="Account"><option value="">All accounts</option></select>
+      <select id="fCategory" aria-label="Category">
+        <option value="">All categories</option>
+        <option value="financial">Financial</option>
+        <option value="deliveries">Deliveries</option>
+        <option value="important">Important</option>
+        <option value="filtered">Filtered clutter</option>
+      </select>
+      <input type="date" id="fFrom" aria-label="From date">
+      <input type="date" id="fTo" aria-label="To date">
+      <button type="button" class="btn ghost" data-act="reset">Reset</button>
+    </section>
+
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <section id="panel" class="tab-panel" role="tabpanel"></section>
+  </main>
+
+  <div class="backdrop hidden" id="settingsModal">
+    <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head"><h2 id="settingsTitle">Settings &amp; accounts</h2><button type="button" class="btn ghost" data-act="close">✕</button></div>
+      <div class="modal-body settings-grid">
+        <div>
+          <h3>Email accounts</h3>
+          <div id="accountsList" class="accounts"></div>
+          <form id="accountForm" class="card-form">
+            <h4 id="accountFormTitle">Add email account</h4>
+            <input type="hidden" id="accId">
+            <div class="row2">
+              <label>Label<input type="text" id="accName" placeholder="Personal Gmail" required></label>
+              <label>Provider<select id="accProvider"><option value="imap">IMAP (app password)</option><option value="gmail">Gmail API (OAuth2)</option></select></label>
+            </div>
+            <label>Email address<input type="email" id="accEmail" placeholder="you@gmail.com" required></label>
+            <div id="imapFields" class="stack">
+              <div class="row2">
+                <label>IMAP host<input type="text" id="accImapHost" value="imap.gmail.com"></label>
+                <label>Port<input type="number" id="accImapPort" value="993"></label>
+              </div>
+              <div class="row2">
+                <label>Username<input type="text" id="accImapUser" placeholder="same as email"></label>
+                <label>App password<input type="password" id="accImapPass" placeholder="16-char app password"></label>
+              </div>
+              <label>Folder<input type="text" id="accImapFolder" value="INBOX"></label>
+            </div>
+            <div id="gmailFields" class="stack hidden">
+              <label>OAuth credentials.json path<input type="text" id="accGmailCred" value="./credentials.json"></label>
+              <label>Token cache path (optional)<input type="text" id="accGmailToken" placeholder="auto: data/tokens/"></label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Save account</button>
+              <button type="button" class="btn ghost hidden" id="accCancelEdit" data-act="cancelEdit">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <h3>PDF, OCR &amp; AI</h3>
+          <form id="settingsForm" class="card-form">
+            <label>PDF passwords (one per line, stored locally)<textarea id="setPasswords" rows="3" placeholder="01011990&#10;ABCDE1234F"></textarea></label>
+            <div class="row3">
+              <label>Lookback days<input type="number" id="setLookback" min="1" max="365"></label>
+              <label>Max emails / acct<input type="number" id="setMaxEmails" min="1" max="500"></label>
+              <label>OCR DPI<select id="setDpi"><option>300</option><option>200</option><option>150</option></select></label>
+            </div>
+            <div class="row2">
+              <label>OCR backend<select id="setOcrBackend"><option value="ocria-nano">ocria-nano (CPU)</option><option value="tesseract">tesseract</option><option value="off">off (native text)</option></select></label>
+              <label>Ollama model<input type="text" id="setOllamaModel"></label>
+            </div>
+            <label>Ollama base URL<input type="text" id="setOllamaUrl"></label>
+            <div class="checks">
+              <label class="chk"><input type="checkbox" id="setUnreadOnly"> Unread only</label>
+              <label class="chk"><input type="checkbox" id="setUseLlm"> Use local Ollama AI</label>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn primary">Save settings</button></div>
+          </form>
+          <div class="card-form">
+            <h4>Utilities</h4>
+            <div class="form-actions">
+              <button type="button" class="btn" data-act="shortcut">Create desktop shortcut</button>
+              <button type="button" class="btn danger" data-act="clearCache">Clear email cache</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop hidden" id="detailModal">
+    <div class="modal panel wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-head">
+        <h2 id="detailTitle">Details</h2>
+        <div class="form-actions">
+          <a class="btn hidden" id="detailPdfLink" target="_blank">Open PDF ↗</a>
+          <button type="button" class="btn ghost" data-act="close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
