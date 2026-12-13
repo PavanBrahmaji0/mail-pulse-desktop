@@ -19,7 +19,8 @@ in a clean interactive desktop window.
 ## Setup
 
 ```powershell
-cd D:\Projects\mail-pulse-desktop
+git clone https://github.com/PavanBrahmaji0/mail-pulse-desktop.git
+cd mail-pulse-desktop
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\lit models pull ocria-nano
@@ -32,7 +33,7 @@ Run the automated PowerShell script to generate `assets/app_icon.ico` and place
 **MailPulse Desktop.lnk** on your Windows Desktop:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "D:\Projects\mail-pulse-desktop\create_shortcut.ps1"
+powershell -ExecutionPolicy Bypass -File ".\create_shortcut.ps1"
 ```
 
 You can also click **Create Windows Desktop Shortcut** inside **Settings & Accounts** in the app.
@@ -42,3 +43,13 @@ You can also click **Create Windows Desktop Shortcut** inside **Settings & Accou
 - Double-click **MailPulse Desktop** on your Windows Desktop, or
 - Double-click `launch_desktop.vbs` / `launch_desktop.bat`, or
 - Run `.venv\Scripts\python.exe desktop_app.py`.
+
+## Tests
+
+```powershell
+.venv\Scripts\python.exe -m pytest tests
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
