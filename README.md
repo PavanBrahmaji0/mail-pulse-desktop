@@ -52,4 +52,4 @@ You can also click **Create Windows Desktop Shortcut** inside **Settings & Accou
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](./LICENSE).

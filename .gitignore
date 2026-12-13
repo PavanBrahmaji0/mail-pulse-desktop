@@ -3,11 +3,14 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+.env.*
+!.env.example
 credentials.json
+*credentials*.json
 token.json
+*token*.json
 data/
 *.log
-
 .DS_Store
 Thumbs.db
 .vscode/
